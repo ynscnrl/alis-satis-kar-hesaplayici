@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alış Satış Kâr Hesaplayıcı</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #edf3f2; color: #182824; font: 1rem/1.55 system-ui, sans-serif; }
+    main { max-width: 540px; margin: 7vh auto; padding: 0 16px; }
+    section { background: white; padding: clamp(20px, 6vw, 36px); border-radius: 20px; box-shadow: 0 8px 32px #173d3212; }
+    h1 { font-size: clamp(1.55rem, 6vw, 2.1rem); line-height: 1.2; margin: 0 0 12px; }
+    p { margin: 0 0 24px; color: #42554f; }
+    label { display: block; font-weight: 650; margin-bottom: 5px; }
+    input { width: 100%; padding: 10px 12px; margin-bottom: 14px; border: 1px solid #809790; border-radius: 8px; color: inherit; font: inherit; }
+    button { cursor: pointer; padding: 10px 15px; border-radius: 8px; border: 1px solid #145646; background: #145646; color: white; font: inherit; font-weight: 650; }
+    button[type="button"] { background: white; color: #145646; }
+    :focus-visible { outline: 3px solid #1b886d; outline-offset: 3px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    #message { color: #9b2424; margin: 12px 0 0; }
+    #message:empty { margin: 0; }
+    #result { background: #edf5f2; border-radius: 10px; padding: 14px 16px; margin-top: 20px; }
+    #result strong { display: block; font-size: 1.25rem; }
+    #result[data-state="loss"] { background: #fceeee; color: #862626; }
+  </style>
+</head>
+<body>
+  <main>
+    <section aria-labelledby="title">
+      <h1 id="title">Alış Satış Kâr Hesaplayıcı</h1>
+      <p>Bir ürünün alış ve satış fiyatını gir. Satıştan ne kadar kâr veya zarar ettiğini gör.</p>
+      <form id="calculator" novalidate>
+        <label for="buy">Alış fiyatı (TL)</label>
+        <input id="buy" type="text" inputmode="decimal" placeholder="Örn. 100,00" maxlength="13" required>
+        <label for="sell">Satış fiyatı (TL)</label>
+        <input id="sell" type="text" inputmode="decimal" placeholder="Örn. 150,00" maxlength="13" required>
+        <div class="actions">
+          <button type="submit">Hesapla</button>
+          <button id="example" type="button">Örnekle dene</button>
+        </div>
+        <p id="message" role="alert"></p>
+      </form>
+      <div id="result" role="status" hidden>
+        <strong id="amount"></strong>
+        <span id="rate"></span>
+      </div>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById('calculator');
+    const buy = document.getElementById('buy');
+    const sell = document.getElementById('sell');
+    const message = document.getElementById('message');
+    const result = document.getElementById('result');
+    const amount = document.getElementById('amount');
+    const rate = document.getElementById('rate');
+    const money = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+    const percent = new Intl.NumberFormat('tr-TR', { style: 'percent', maximumFractionDigits: 2 });
+
+    function readCents(value) {
+      if (!/^\d{1,10}(?:[,.]\d{1,2})?$/.test(value.trim())) return null;
+      const [whole, fraction = ''] = value.trim().split(/[,.]/);
+      return Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+    }
+
+    function calculate() {
+      message.textContent = '';
+      result.hidden = true;
+      for (const field of [buy, sell]) field.removeAttribute('aria-invalid');
+
+      const cost = readCents(buy.value);
+      const price = readCents(sell.value);
+      if (cost === null || price === null) {
+        const field = cost === null ? buy : sell;
+        field.setAttribute('aria-invalid', 'true');
+        message.textContent = 'Fiyatı 100 veya 100,50 biçiminde gir. Eksi tutar kullanma.';
+        field.focus();
+        return;
+      }
+
+      const profit = price - cost;
+      result.dataset.state = profit < 0 ? 'loss' : 'neutral';
+      const label = profit > 0 ? 'Kâr' : profit < 0 ? 'Zarar' : 'Başabaş';
+      amount.textContent = `${label} · ${money.format(Math.abs(profit) / 100)}`;
+      rate.textContent = cost === 0
+        ? 'Alış fiyatı sıfır olduğu için oran hesaplanamaz.'
+        : `Alış fiyatına göre oran ${percent.format(profit / cost)}`;
+      result.hidden = false;
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      calculate();
+    });
+
+    document.getElementById('example').addEventListener('click', () => {
+      buy.value = '100';
+      sell.value = '150';
+      calculate();
+    });
+  </script>
+</body>
+</html>
