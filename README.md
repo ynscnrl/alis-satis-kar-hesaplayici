@@ -1,5 +1,6 @@
 # Alış Satış Kâr Hesaplayıcı
 
+[English guide](README.en.md)
 Bir ürünün alış ve satış fiyatından kârı veya zararı hesaplayan basit bir araç. Hesap tarayıcıda yapılır ve girilen fiyatlar kaydedilmez.
 
 ## Kullanım
@@ -9,3 +10,7 @@ Bir ürünün alış ve satış fiyatından kârı veya zararı hesaplayan basit
 3. Kendi fiyatlarını girip **Hesapla** düğmesine bas.
 
 Kâr veya zarar, satış fiyatından alış fiyatı çıkarılarak bulunur. Oran alış fiyatına göre hesaplanır. Alış sıfırsa tutar gösterilir ve oran hesaplanmaz. Kargo, komisyon ve vergi hesaplamaya dahil değildir.
+
+## Lisans
+
+Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
