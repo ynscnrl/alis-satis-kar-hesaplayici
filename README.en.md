@@ -1,3 +1,5 @@
+<img src="logo.png" width="80" height="80" alt="">
+
 # Purchase and Sale Profit Calculator
 
 [Türkçe](README.md)
